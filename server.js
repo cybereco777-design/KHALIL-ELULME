@@ -200,20 +200,28 @@ app.get('/llms.txt', (req, res) => {
 });
 
 app.get('/.well-known/ard.json', (req, res) => {
-  const origin = getRequestOrigin(req);
-  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '19brico.vercel.app').split(',')[0].trim().split(':')[0];
-  const raw = JSON.parse(fs.readFileSync(path.join(__dirname, '.well-known', 'ard.json'), 'utf8'));
-  raw.host = { ...raw.host, identifier: host };
-  if (Array.isArray(raw.entries)) {
-    raw.entries = raw.entries.map((entry) => ({
-      ...entry,
-      url: typeof entry.url === 'string' ? entry.url.replace(/https:\/\/(?:19brico|ecomdz-pro)\.vercel\.app/g, origin) : entry.url,
-    }));
+  const ardPath = path.join(__dirname, '.well-known', 'ard.json');
+  if (!fs.existsSync(ardPath)) {
+    return res.status(404).json({ error: 'Not found' });
   }
-  res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Cache-Control', 'public, max-age=3600');
-  res.json(raw);
+  try {
+    const origin = getRequestOrigin(req);
+    const host = String(req.headers['x-forwarded-host'] || req.headers.host || '19brico.vercel.app').split(',')[0].trim().split(':')[0];
+    const raw = JSON.parse(fs.readFileSync(ardPath, 'utf8'));
+    raw.host = { ...raw.host, identifier: host };
+    if (Array.isArray(raw.entries)) {
+      raw.entries = raw.entries.map((entry) => ({
+        ...entry,
+        url: typeof entry.url === 'string' ? entry.url.replace(/https:\/\/(?:19brico|ecomdz-pro)\.vercel\.app/g, origin) : entry.url,
+      }));
+    }
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    return res.json(raw);
+  } catch {
+    return res.status(500).json({ error: 'Invalid ARD manifest' });
+  }
 });
 
 app.get('/sitemap.xml', (req, res) => {
