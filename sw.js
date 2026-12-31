@@ -1,6 +1,6 @@
-const STATIC_CACHE = 'brico-static-v9';
-const IMG_CACHE = 'brico-img-v2';
-const MAX_IMGS = 80;
+const STATIC_CACHE = 'brico-static-v11';
+const IMG_CACHE = 'brico-img-v3';
+const MAX_IMGS = 120;
 
 self.addEventListener('install', () => {
   self.skipWaiting();

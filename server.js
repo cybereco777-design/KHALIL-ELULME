@@ -269,9 +269,12 @@ function getCachedIndexHtml() {
   return cachedHtml;
 }
 
+const STATIC_PREFIX_RE = /^\/(?:api|assets|fonts|images|icon|\.well-known)(?:\/|$)/i;
+const STATIC_EXT_RE = /\.(?:js|mjs|css|map|json|woff2?|ttf|eot|png|jpe?g|webp|avif|gif|svg|ico|xml|txt)$/i;
+
 app.use((req, res, next) => {
-  if ((req.method !== 'GET' && req.method !== 'HEAD') || req.path.startsWith('/api/')) {
-    return next();
+  if ((req.method !== 'GET' && req.method !== 'HEAD') || STATIC_PREFIX_RE.test(req.path) || STATIC_EXT_RE.test(req.path)) {
+    return res.status(404).end();
   }
   const entry = getCachedIndexHtml();
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
